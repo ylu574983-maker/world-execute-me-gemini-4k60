@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>world.execute(me); // BILIBILI COVER V2 (GODDESS 4K60)</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; background: #04050e; overflow: hidden; }
+    #cover { width: 100vw; height: 100vh; object-fit: contain; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="cover" width="1920" height="1080"></canvas>
+  <script type="module">
+    import {
+      TAU,
+      drawSparkle,
+      drawSprite,
+      drawStarfield,
+      drawAuroraBackdrop,
+    } from './js/gfx.js';
+
+    const W = 1920;
+    const H = 1080;
+    const canvas = document.getElementById('cover');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    function loadImg(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function renderCoverV2() {
+      const godImg = await loadImg('/assets/sprites/gemini_god_color.png');
+
+      // 1. Deep Indigo-Amethyst Night Aurora Backdrop with generous negative space
+      drawAuroraBackdrop(ctx, W, H, 2.4, '#1e1b4b', '#4c1d95', '#04050e');
+
+      // Soft warm gold & violet halo spotlight behind Goddess Gemini (center x=1385)
+      const heroGlow = ctx.createRadialGradient(1385, 480, 40, 1385, 480, 660);
+      heroGlow.addColorStop(0, 'rgba(253, 230, 138, 0.24)');
+      heroGlow.addColorStop(0.45, 'rgba(167, 139, 250, 0.16)');
+      heroGlow.addColorStop(1, 'transparent');
+      ctx.fillStyle = heroGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sparse subtle starlight dust
+      drawStarfield(ctx, W, H, 5.1, 0.4, 0.35, '#e0e7ff', 0);
+
+      // 2. Minimalist Sacred Gold & Starlight Thin Orbital Rings behind Hero
+      ctx.save();
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.26)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(1385, 470, 345, 0, TAU);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.18)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(1385, 470, 415, 0.35, Math.PI * 1.72);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Goddess Gemini Hero on Right (wings & halo strictly inside 16:10 safe crop x=96..1824)
+      if (godImg) {
+        ctx.save();
+        ctx.shadowBlur = 46;
+        ctx.shadowColor = 'rgba(253, 230, 138, 0.34)';
+        drawSprite(ctx, godImg, 1385, 1045, 975, 1.0);
+        ctx.restore();
+
+        // Subtle star glint near sacred halo center-top & fingertip
+        drawSparkle(ctx, 1385, 114, 24, 0.2, '#fde68a', '#ffffff', 18);
+      }
+
+      // 4. Minimalist Cinema Title Group on Left (Clean breathing room from x=160)
+      const lx = 160;
+      ctx.save();
+      ctx.textAlign = 'left';
+
+      // Top understated dual-tone technical eyebrow
+      ctx.font = '700 22px "Cascadia Code", "Segoe UI", monospace';
+      const prefix = 'GEMINI 4 NEON  //  ';
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.84)';
+      ctx.fillText(prefix, lx, 336);
+      const pw = ctx.measureText(prefix).width;
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText('NATIVE 4K 60FPS', lx + pw, 336);
+
+      // Main Title: world.execute(me);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 6;
+
+      ctx.font = '900 136px "Segoe UI Variable", "Segoe UI", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('world.', lx, 472);
+
+      const tg = ctx.createLinearGradient(lx, 490, lx + 740, 620);
+      tg.addColorStop(0, '#fde68a');
+      tg.addColorStop(0.5, '#c4b5fd');
+      tg.addColorStop(1, '#93c5fd');
+      ctx.fillStyle = tg;
+      ctx.font = '900 124px "Segoe UI Variable", "Segoe UI", sans-serif';
+      ctx.fillText('execute(me);', lx, 602);
+      ctx.restore();
+
+      // Thin luminous divider line
+      ctx.save();
+      const lg = ctx.createLinearGradient(lx, 650, lx + 460, 650);
+      lg.addColorStop(0, '#fde68a');
+      lg.addColorStop(0.5, '#c084fc');
+      lg.addColorStop(1, 'transparent');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, 652);
+      ctx.lineTo(lx + 460, 652);
+      ctx.stroke();
+
+      // Clean High-Contrast Chinese Hook Subtitle
+      ctx.textAlign = 'left';
+      ctx.font = '800 38px "Microsoft YaHei", "PingFang SC", sans-serif';
+      const hookA = '7000 万 Token';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(hookA, lx, 720);
+      const hw = ctx.measureText(hookA).width;
+      ctx.font = '700 38px "Microsoft YaHei", "PingFang SC", sans-serif';
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.94)';
+      ctx.fillText(' · 纯代码手搓 MV', lx + hw, 720);
+      ctx.restore();
+
+      // Subtle dark vignette on bottom-right for Bilibili duration stamp
+      const brV = ctx.createRadialGradient(W - 60, H - 40, 20, W - 60, H - 40, 320);
+      brV.addColorStop(0, 'rgba(3, 4, 12, 0.68)');
+      brV.addColorStop(1, 'transparent');
+      ctx.fillStyle = brV;
+      ctx.fillRect(W - 380, H - 360, 380, 360);
+    }
+
+    renderCoverV2().then(async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('export') === '1') {
+        const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+        await fetch('/api/cover?name=bilibili_cover_v2', { method: 'POST', body: blob });
+      }
+      window.__COVER_DONE = true;
+    });
+  </script>
+</body>
+</html>

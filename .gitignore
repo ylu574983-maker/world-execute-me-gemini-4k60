@@ -1,0 +1,26 @@
+# Rendered outputs & video/audio artifacts (excluded to respect copyright & repo size)
+output/
+*.mp4
+*.mkv
+*.mov
+*.avi
+
+# Audio source & pre-computed spectrum binary
+assets/*.mp3
+assets/*.wav
+assets/*.flac
+assets/*.bin
+
+# Character raw artwork & processed sprite masks (only original code & README previews are hosted here)
+assets/raw/
+assets/sprites/
+
+# Scratch, caches & Edge headless profiles
+.edge_prof*/
+chunks/
+chunks_patch/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

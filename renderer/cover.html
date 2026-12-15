@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>world.execute(me); // BILIBILI COVER</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; background: #040510; overflow: hidden; }
+    #cover { width: 100vw; height: 100vh; object-fit: contain; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="cover" width="1920" height="1080"></canvas>
+  <script type="module">
+    import {
+      TAU,
+      drawSparkle,
+      drawSprite,
+      drawStarfield,
+      drawAuroraBackdrop,
+    } from './js/gfx.js';
+
+    const W = 1920;
+    const H = 1080;
+    const canvas = document.getElementById('cover');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    function loadImg(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function renderCover() {
+      const femaleImg = await loadImg('/assets/sprites/gemini_embrace_love_color.png');
+
+      // 1. Clean Deep Indigo-Night Aurora Backdrop with generous breathing space
+      drawAuroraBackdrop(ctx, W, H, 1.8, '#312e81', '#581c87', '#050614');
+
+      // Soft ambient spotlight behind hero
+      const heroGlow = ctx.createRadialGradient(1340, 500, 30, 1340, 500, 680);
+      heroGlow.addColorStop(0, 'rgba(244, 114, 182, 0.28)');
+      heroGlow.addColorStop(0.5, 'rgba(99, 102, 241, 0.16)');
+      heroGlow.addColorStop(1, 'transparent');
+      ctx.fillStyle = heroGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sparse subtle starlight dust
+      drawStarfield(ctx, W, H, 4.2, 0.45, 0.42, '#e0e7ff', 0);
+
+      // 2. Single clean concentric thin starlight orbit behind character
+      ctx.save();
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.22)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(1340, 480, 340, 0, TAU);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(1340, 480, 405, 0.4, Math.PI * 1.75);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Focused Hero Character on Right (Safe inside 16:10 crop x=96..1824)
+      if (femaleImg) {
+        ctx.save();
+        ctx.shadowBlur = 42;
+        ctx.shadowColor = 'rgba(244, 114, 182, 0.42)';
+        drawSprite(ctx, femaleImg, 1340, 1070, 980, 1.0);
+        ctx.restore();
+
+        // Subtle shimmer over her held 4-point star
+        drawSparkle(ctx, 1338, 638, 48, 0.35, '#93c5fd', '#ffffff', 24);
+      }
+
+      // 4. Minimalist Cinema Title Group on Left (Centered vertically, clean negative space)
+      const lx = 175;
+      ctx.save();
+      ctx.textAlign = 'left';
+
+      // Top understated tag (borderless, crisp spacing)
+      ctx.font = '700 22px "Cascadia Code", "Segoe UI", monospace';
+      ctx.fillStyle = 'rgba(199, 210, 254, 0.78)';
+      ctx.fillText('GEMINI  //  ANTIGRAVITY · 1080P60', lx, 336);
+
+      // Main Title: world.execute(me);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 6;
+
+      ctx.font = '900 132px "Segoe UI Variable", "Segoe UI", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('world.', lx, 474);
+
+      const tg = ctx.createLinearGradient(lx, 490, lx + 740, 620);
+      tg.addColorStop(0, '#c4b5fd');
+      tg.addColorStop(0.55, '#93c5fd');
+      tg.addColorStop(1, '#f9a8d4');
+      ctx.fillStyle = tg;
+      ctx.font = '900 126px "Segoe UI Variable", "Segoe UI", sans-serif';
+      ctx.fillText('execute(me);', lx, 606);
+      ctx.restore();
+
+      // Thin luminous divider line
+      ctx.save();
+      const lg = ctx.createLinearGradient(lx, 650, lx + 420, 650);
+      lg.addColorStop(0, '#c084fc');
+      lg.addColorStop(0.5, '#60a5fa');
+      lg.addColorStop(1, 'transparent');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, 654);
+      ctx.lineTo(lx + 420, 654);
+      ctx.stroke();
+
+      // Minimalist Chinese Subtitle
+      ctx.font = '700 38px "Microsoft YaHei", "PingFang SC", sans-serif';
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+      ctx.textAlign = 'left';
+      ctx.fillText('纯 代 码 手 搓  M V', lx, 718);
+      ctx.restore();
+
+      // Subtle dark vignette on bottom-right for Bilibili duration stamp
+      const brV = ctx.createRadialGradient(W - 60, H - 40, 20, W - 60, H - 40, 320);
+      brV.addColorStop(0, 'rgba(3, 4, 12, 0.65)');
+      brV.addColorStop(1, 'transparent');
+      ctx.fillStyle = brV;
+      ctx.fillRect(W - 380, H - 360, 380, 360);
+    }
+
+    renderCover().then(async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('export') === '1') {
+        const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+        await fetch('/api/cover', { method: 'POST', body: blob });
+      }
+      window.__COVER_DONE = true;
+    });
+  </script>
+</body>
+</html>
